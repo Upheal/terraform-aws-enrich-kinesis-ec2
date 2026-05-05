@@ -25,7 +25,7 @@ data "aws_region" "current" {}
 data "aws_caller_identity" "current" {}
 
 locals {
-  is_aws_global = replace(data.aws_region.current.name, "cn-", "") == data.aws_region.current.name
+  is_aws_global = replace(data.aws_region.current.region, "cn-", "") == data.aws_region.current.region
   iam_partition = local.is_aws_global ? "aws" : "aws-cn"
 
   is_private_ecr_registry = var.private_ecr_registry != ""
@@ -51,7 +51,7 @@ module "telemetry" {
 
   user_provided_id = var.user_provided_id
   cloud            = "AWS"
-  region           = data.aws_region.current.name
+  region           = data.aws_region.current.region
   app_name         = local.app_name
   app_version      = local.app_version
   module_name      = local.module_name
@@ -158,9 +158,9 @@ resource "aws_iam_policy" "iam_policy" {
             "kinesis:List*"
           ],
           Resource = [
-            "arn:${local.iam_partition}:kinesis:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:stream/${var.in_stream_name}",
-            "arn:${local.iam_partition}:kinesis:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:stream/${var.enriched_stream_name}",
-            "arn:${local.iam_partition}:kinesis:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:stream/${var.bad_stream_name}"
+            "arn:${local.iam_partition}:kinesis:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:stream/${var.in_stream_name}",
+            "arn:${local.iam_partition}:kinesis:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:stream/${var.enriched_stream_name}",
+            "arn:${local.iam_partition}:kinesis:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:stream/${var.bad_stream_name}"
           ]
         },
         {
@@ -169,7 +169,7 @@ resource "aws_iam_policy" "iam_policy" {
             "kinesis:Get*"
           ],
           Resource = [
-            "arn:${local.iam_partition}:kinesis:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:stream/${var.in_stream_name}"
+            "arn:${local.iam_partition}:kinesis:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:stream/${var.in_stream_name}"
           ]
         },
         {
@@ -178,8 +178,8 @@ resource "aws_iam_policy" "iam_policy" {
             "kinesis:Put*"
           ],
           Resource = [
-            "arn:${local.iam_partition}:kinesis:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:stream/${var.enriched_stream_name}",
-            "arn:${local.iam_partition}:kinesis:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:stream/${var.bad_stream_name}"
+            "arn:${local.iam_partition}:kinesis:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:stream/${var.enriched_stream_name}",
+            "arn:${local.iam_partition}:kinesis:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:stream/${var.bad_stream_name}"
           ]
         },
         {
@@ -205,7 +205,7 @@ resource "aws_iam_policy" "iam_policy" {
             "logs:DescribeLogStreams"
           ],
           Resource = [
-            "arn:${local.iam_partition}:logs:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:log-group:${local.cloudwatch_log_group_name}:*"
+            "arn:${local.iam_partition}:logs:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:log-group:${local.cloudwatch_log_group_name}:*"
           ]
         },
         {
@@ -363,7 +363,7 @@ locals {
 
     is_private_ecr_registry = local.is_private_ecr_registry
     private_ecr_registry    = var.private_ecr_registry
-    region                  = data.aws_region.current.name
+    region                  = data.aws_region.current.region
 
     enrichment_campaign_attribution_b64            = base64encode(local.campaign_attribution)
     enrichment_event_fingerprint_config_b64        = base64encode(local.event_fingerprint_config)
